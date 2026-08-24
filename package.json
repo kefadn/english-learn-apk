@@ -1,0 +1,17 @@
+{
+  "name": "computer-english-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "计算机英语学习舱 - Capacitor Android 工程",
+  "scripts": {
+    "sync": "cap sync",
+    "build:android": "cap build android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>计算机英语 · 音标+单词学习 APP</title>
+  <meta name="theme-color" content="#3b6cf6">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <div class="hd">
+      <h1>🐾 计算机英语学习舱</h1>
+      <p>从音标起步 · 单词发音 · 跟读打分 · 每日计划（数据仅保存在本机）</p>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" data-view="phon">🔤 音标</div>
+      <div class="tab" data-view="words">📚 单词</div>
+      <div class="tab" data-view="shadow">🎤 跟读</div>
+      <div class="tab" data-view="plan">🗓️ 计划</div>
+    </div>
+
+    <!-- 音标 -->
+    <section class="view active" id="view-phon">
+      <div class="section-title">🔤 国际音标（共 <span id="phCount">44</span> 个）</div>
+      <div class="chips" id="phCats"></div>
+      <div class="ph-grid" id="phGrid"></div>
+    </section>
+
+    <!-- 单词 -->
+    <section class="view" id="view-words">
+      <div class="section-title">📚 单词库（<span id="wordCount">0</span> 词）</div>
+      <input class="search" id="wordSearch" placeholder="🔍 搜索英文 / 中文，如 switch、装饰器…">
+      <div class="chips" id="wordCats"></div>
+      <div class="word-grid" id="wordGrid"></div>
+    </section>
+
+    <!-- 跟读 -->
+    <section class="view" id="view-shadow">
+      <div class="section-title">🎤 跟读练习（录音打分）</div>
+      <div class="note" id="shadowNote"></div>
+      <div class="chips" id="shadowCats"></div>
+      <div class="shadow-box">
+        <div class="shadow-word" id="shWord">—</div>
+        <div class="shadow-ph" id="shPh"></div>
+        <div class="shadow-cn" id="shCn"></div>
+        <div class="rec-status" id="shStatus">点击下方按钮，听一遍原音后跟读</div>
+        <div>
+          <button class="btn btn-snd" id="shListen">🔊 听原音</button>
+          <button class="btn btn-ghost" id="shRec">🎤 开始跟读</button>
+        </div>
+        <div id="shResult"></div>
+        <audio id="shAudio" controls style="display:none"></audio>
+      </div>
+      <div class="shadow-queue" id="shQueue"></div>
+      <div style="text-align:center;margin-top:14px">
+        <button class="btn btn-line" id="shPrev">← 上一个</button>
+        <button class="btn btn-line" id="shNext">下一个 →</button>
+      </div>
+    </section>
+
+    <!-- 计划 -->
+    <section class="view" id="view-plan">
+      <div class="section-title">🗓️ 我的每日学习计划</div>
+      <div class="plan-head">
+        <div class="stat-row">
+          <div class="stat"><div class="n" id="stDay">1</div><div class="l">学习第几天</div></div>
+          <div class="stat"><div class="n" id="stLearned">0</div><div class="l">已掌握单词</div></div>
+          <div class="stat"><div class="n" id="stStreak">0</div><div class="l">连续打卡(天)</div></div>
+          <div class="stat"><div class="n" id="stTotal">0</div><div class="l">总单词数</div></div>
+        </div>
+        <div class="bar"><i id="planBar" style="width:0%"></i></div>
+        <div style="font-size:13px;color:var(--ink-soft);margin-top:6px" id="planPct">总体进度 0%</div>
+      </div>
+
+      <div class="plan-head">
+        <div class="section-title" style="margin:0 0 8px">✅ 今日任务</div>
+        <div id="todayBox"></div>
+        <div style="margin-top:10px">
+          <button class="btn btn-ghost" id="resetPlan">↺ 重置计划（重新开始）</button>
+        </div>
+      </div>
+
+      <div class="sched">
+        <div class="section-title" style="margin:0 0 8px">📋 完整日程表</div>
+        <div style="overflow:auto"><table id="schedTable"></table></div>
+      </div>
+    </section>
+
+    <div class="footer-tip">提示：跟读打分依赖浏览器语音识别（推荐 Chrome / Edge）；发音为系统内置语音，无需联网。</div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // PWA：注册 Service Worker（仅在 https/localhost 下生效，file:// 自动跳过）
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
