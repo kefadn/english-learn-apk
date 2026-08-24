@@ -1,6 +1,7 @@
 package com.youbuddy.english;
 
 import android.content.pm.PackageManager;
+import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {

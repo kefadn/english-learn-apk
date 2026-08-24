@@ -60,8 +60,8 @@ public class SpeechBridgePlugin extends Plugin {
                 r.put("spoken", true);
                 c.resolve(r);
             }
-            @Override public void onError(String id, int err) {
-                c.reject("tts_error_" + err);
+            @Override public void onError(String id) {
+                c.reject("tts_error");
             }
         });
         HashMap<String, String> params = new HashMap<>();
