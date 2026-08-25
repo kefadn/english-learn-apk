@@ -26,9 +26,24 @@
 
     <!-- 音标 -->
     <section class="view active" id="view-phon">
-      <div class="section-title">🔤 国际音标（共 <span id="phCount">44</span> 个）</div>
+      <div class="section-title">
+        🔤 国际音标（共 <span id="phCount">44</span> 个）
+        <button class="btn btn-line ph-tool" id="phTrainBtn">🎯 听辨训练</button>
+        <button class="btn btn-line ph-tool" id="phTestBtn">🎲 自测：关</button>
+      </div>
       <div class="chips" id="phCats"></div>
       <div class="ph-grid" id="phGrid"></div>
+
+      <div class="trainer" id="phTrainer" style="display:none">
+        <div class="trainer-h">🎯 最小对立对听辨：听一个音素，选出你听到的是哪一个（练耳朵最快）</div>
+        <button class="btn btn-snd btn-lg" id="trPlay">▶ 播放音素</button>
+        <div class="trainer-choices" id="trChoices"></div>
+        <div class="trainer-fb" id="trFb"></div>
+        <div style="text-align:center;margin-top:6px">
+          <button class="btn btn-line" id="trNext">下一题 →</button>
+        </div>
+        <div class="trainer-score" id="trScore"></div>
+      </div>
     </section>
 
     <!-- 单词 -->
@@ -94,6 +109,7 @@
     <div class="footer-tip">提示：跟读打分依赖浏览器语音识别（推荐 Chrome / Edge）；发音为系统内置语音，无需联网。</div>
   </div>
 
+  <script src="phon_audio.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
   <script>

@@ -174,3 +174,40 @@ audio { margin-top: 12px; width: 100%; }
 
 .empty { text-align: center; color: var(--ink-soft); padding: 30px; }
 .footer-tip { text-align: center; color: var(--ink-soft); font-size: 12px; margin-top: 30px; }
+
+/* 音标区工具按钮（右侧对齐） */
+#phTrainBtn { margin-left: auto; }
+#phTestBtn { margin-left: 0; }
+
+/* 音标卡片内的音素发音按钮 */
+.ph-sound {
+  position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%;
+  border: none; background: var(--brand); color: #fff; font-size: 15px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(59,108,246,.35);
+}
+.ph-sound:hover { filter: brightness(1.08); }
+.hl { background: var(--amber-soft); color: var(--amber); border-radius: 4px; padding: 0 3px; font-weight: 700; }
+
+.btn-mini { background: var(--brand-soft); color: var(--brand); padding: 6px 12px; font-size: 13px; margin-top: 8px; }
+.btn-mini:hover { background: #dbe7ff; }
+.btn-lg { padding: 12px 30px; font-size: 17px; margin: 4px auto 14px; display: block; }
+
+/* 最小对立对听辨训练 */
+.trainer {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 22px 18px; box-shadow: var(--shadow); text-align: center; margin-top: 16px;
+}
+.trainer-h { font-size: 15px; color: var(--ink-soft); margin-bottom: 14px; }
+.trainer-choices { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin: 6px 0 12px; }
+.tr-choice {
+  border: 2px solid var(--line); background: var(--bg); border-radius: 14px;
+  padding: 16px 26px; cursor: pointer; font-size: 30px; font-weight: 800; color: var(--ink);
+  display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 120px; transition: all .15s;
+}
+.tr-choice small { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.tr-choice:hover { border-color: var(--brand); }
+.tr-choice.correct { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+.tr-choice.wrong { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+.trainer-fb { font-size: 16px; min-height: 24px; margin-top: 6px; }
+.trainer-fb b { color: var(--brand); }
+.trainer-score { font-size: 14px; color: var(--ink-soft); margin-top: 10px; }

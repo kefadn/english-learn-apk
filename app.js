@@ -30,6 +30,23 @@ function speak(text, rate = 0.85) {
   speechSynthesis.speak(u);
 }
 
+/* 音素音频：播放 44 个音标各自的真实音素录音（离线、不依赖 TTS） */
+const phonAudioEl = new Audio();
+function playPhoneme(sym) {
+  const path = (typeof PHON_AUDIO !== 'undefined') ? PHON_AUDIO[sym] : null;
+  if (!path) { speak(sym); return; }
+  phonAudioEl.src = path;
+  const pr = phonAudioEl.play();
+  if (pr && pr.catch) pr.catch(() => {});
+}
+/* 在示例词 IPA 中高亮当前音标符号 */
+function highlightPhon(exPh, sym) {
+  if (!exPh) return exPh;
+  const i = exPh.indexOf(sym);
+  if (i < 0) return exPh;
+  return exPh.slice(0, i) + '<span class="hl">' + sym + '</span>' + exPh.slice(i + sym.length);
+}
+
 /* ---------------- 存储 ---------------- */
 const SK = {
   learned: 'cel_learned',
@@ -86,42 +103,103 @@ function renderPhGrid() {
   const grid = document.getElementById('phGrid');
   const list = phFilter === 'all' ? PHONETICS : PHONETICS.filter(p => p.cat === phFilter);
   document.getElementById('phCount').textContent = PHONETICS.length;
-  grid.innerHTML = list.map((p, i) => `
-    <div class="ph-card" data-i="${i}" data-ex="${p.ex}">
-      <div class="ph-play">🔊</div>
+  grid.innerHTML = list.map((p) => {
+    const exPh = highlightPhon(p.exPh, p.sym);
+    return `
+    <div class="ph-card" data-sym="${p.sym}" data-ex="${p.ex}">
+      <button class="ph-sound" title="播放音素">🔊</button>
       <div class="ph-sym">${phTestMode ? '❓' : p.sym}</div>
       <div class="ph-ex">${p.ex}</div>
-      <div class="ph-exph">${p.exPh}</div>
+      <div class="ph-exph">${exPh}</div>
       <div class="ph-tip">${p.tip}</div>
-    </div>`).join('');
+      <button class="btn btn-mini" data-act="word">🔊 单词 ${p.ex}</button>
+    </div>`;
+  }).join('');
   grid.querySelectorAll('.ph-card').forEach(card => {
+    const sym = card.dataset.sym;
+    const ex = card.dataset.ex;
+    card.querySelector('.ph-sound').addEventListener('click', e => {
+      e.stopPropagation();
+      if (phTestMode) card.querySelector('.ph-sym').textContent = sym;
+      playPhoneme(sym);
+    });
+    card.querySelector('[data-act="word"]').addEventListener('click', e => {
+      e.stopPropagation(); speak(ex);
+    });
     card.addEventListener('click', () => {
-      const ex = card.dataset.ex;
-      if (phTestMode) {
-        const real = PHONETICS.find(p => p.ex === ex);
-        card.querySelector('.ph-sym').textContent = real.sym;
-      }
-      speak(ex);
+      if (phTestMode) card.querySelector('.ph-sym').textContent = sym;
+      else playPhoneme(sym);
     });
   });
 }
 
-// 音标区加一个自测开关按钮（动态插入）
-(function addPhTools() {
-  const title = document.querySelector('#view-phon .section-title');
-  const btn = document.createElement('button');
-  btn.className = 'btn btn-line';
-  btn.style.marginLeft = 'auto';
-  btn.style.fontSize = '13px';
-  btn.textContent = '🎲 自测模式：关';
-  btn.addEventListener('click', () => {
-    phTestMode = !phTestMode;
-    btn.textContent = phTestMode ? '🎲 自测模式：开（点卡片看答案）' : '🎲 自测模式：关';
-    renderPhGrid();
+/* ---------------- 工具按钮（自测 / 听辨训练） ---------------- */
+const phTestBtn = document.getElementById('phTestBtn');
+phTestBtn.addEventListener('click', () => {
+  phTestMode = !phTestMode;
+  phTestBtn.textContent = phTestMode ? '🎲 自测：开（点卡片看答案）' : '🎲 自测：关';
+  renderPhGrid();
+});
+const phTrainBtn = document.getElementById('phTrainBtn');
+phTrainBtn.addEventListener('click', () => {
+  const trainer = document.getElementById('phTrainer');
+  if (trainer.style.display === 'none') {
+    document.getElementById('phGrid').style.display = 'none';
+    document.getElementById('phCats').style.display = 'none';
+    trainer.style.display = 'block';
+    phTrainBtn.textContent = '✕ 退出训练';
+    nextTrain();
+  } else {
+    document.getElementById('phGrid').style.display = '';
+    document.getElementById('phCats').style.display = '';
+    trainer.style.display = 'none';
+    phTrainBtn.textContent = '🎯 听辨训练';
+  }
+});
+document.getElementById('trPlay').addEventListener('click', () => { if (trState) playPhoneme(trState.played); });
+document.getElementById('trNext').addEventListener('click', nextTrain);
+
+/* ---------------- 最小对立对听辨训练 ---------------- */
+const PHON_PAIRS = [
+  ['iː','ɪ'],['e','æ'],['ɑː','ʌ'],['ɒ','ɔː'],['ʊ','uː'],
+  ['θ','s'],['ð','z'],['v','w'],['ʃ','s'],['n','ŋ'],
+  ['l','r'],['ɪə','eə'],['eɪ','aɪ'],['aʊ','əʊ'],['f','θ'],['z','ʒ']
+];
+let trState = null;
+let trScore = { ok: 0, tot: 0 };
+function exOf(sym) { const p = PHONETICS.find(x => x.sym === sym); return p ? p.ex : ''; }
+
+function nextTrain() {
+  const pair = PHON_PAIRS[Math.floor(Math.random() * PHON_PAIRS.length)];
+  const flip = Math.random() < 0.5;
+  const a = flip ? pair[1] : pair[0];
+  const b = flip ? pair[0] : pair[1];
+  const played = Math.random() < 0.5 ? a : b;
+  trState = { a, b, played, answered: false };
+  const box = document.getElementById('trChoices');
+  box.innerHTML = [a, b].map(s =>
+    `<button class="tr-choice" data-sym="${s}">${s}<small>${exOf(s)}</small></button>`).join('');
+  box.querySelectorAll('.tr-choice').forEach(btn => {
+    btn.addEventListener('click', () => answerTrain(btn.dataset.sym));
   });
-  title.style.display = 'flex';
-  title.appendChild(btn);
-})();
+  document.getElementById('trFb').innerHTML = '';
+  document.getElementById('trPlay').disabled = false;
+}
+function answerTrain(sym) {
+  if (!trState || trState.answered) return;
+  trState.answered = true;
+  trScore.tot++;
+  const correct = sym === trState.played;
+  if (correct) trScore.ok++;
+  document.getElementById('trFb').innerHTML =
+    (correct ? '✅ 答对！' : '❌ 正确答案：') +
+    ` <b>${trState.played}</b> <small>(${exOf(trState.played)})</small>　你选了 ${sym} <small>(${exOf(sym)})</small>`;
+  document.getElementById('trScore').textContent = `得分 ${trScore.ok} / ${trScore.tot}`;
+  document.querySelectorAll('#trChoices .tr-choice').forEach(btn => {
+    if (btn.dataset.sym === trState.played) btn.classList.add('correct');
+    else if (btn.dataset.sym === sym) btn.classList.add('wrong');
+  });
+}
 
 /* ============================================================
  * 2) 单词
